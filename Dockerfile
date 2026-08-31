@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM alpine:edge
 
 # Install postgresql-client for pg_restore and cleanup
-RUN apk update && apk add --no-cache postgresql18-client
+RUN apk upgrade --no-cache && apk add --no-cache postgresql18-client
 
 # Setup a non-root user
 # Using 10001 as the ID because 999 is commonly used by ping group in Alpine

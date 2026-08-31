@@ -48,6 +48,25 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Build Docker image for scanning
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          load: true
+          tags: local-scan-image:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Analyze for critical and high CVEs with Docker Scout
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: local-scan-image:latest
+          sarif-file: scout-report.sarif
+          summary: true
+          exit-code: true
+          only-severities: critical,high
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
@@ -57,14 +76,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Analyze for critical and high CVEs with Docker Scout
-        uses: docker/scout-action@v1
-        with:
-          command: cves
-          image: tiborrr/vpic-api-service:${{ github.ref_name }}
-          sarif-file: scout-report.sarif
-          summary: true
 
       - name: Generate Release Body
         run: |
