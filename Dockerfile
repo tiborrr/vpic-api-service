@@ -13,7 +13,13 @@ ENV UV_PYTHON_INSTALL_DIR=/python
 ENV UV_PYTHON_PREFERENCE=only-managed
 
 # Install Python before the project for caching
-RUN uv python install 3.14
+RUN uv python install 3.14 \
+ # The app never installs packages at runtime: drop pip and ensurepip so the image
+ # carries no unused installer (and no stale vendored metadata for scanners).
+ && rm -rf /python/*/lib/python3.*/site-packages/pip \
+           /python/*/lib/python3.*/site-packages/pip-*.dist-info \
+           /python/*/lib/python3.*/ensurepip \
+           /python/*/bin/pip*
 
 WORKDIR /app
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -28,7 +34,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM alpine:edge
 
 # Install postgresql-client for pg_restore and cleanup
-RUN apk upgrade --no-cache && apk add --no-cache postgresql18-client
+RUN apk upgrade --no-cache && apk add --no-cache postgresql19-client
 
 # Setup a non-root user
 # Using 10001 as the ID because 999 is commonly used by ping group in Alpine
