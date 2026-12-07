@@ -19,6 +19,12 @@ jobs:
     - name: Audit dependencies
       run: uv audit
 
+    - name: Install dependencies
+      run: uv sync --locked
+
+    - name: Typecheck
+      run: uv run --locked ty check
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
 
