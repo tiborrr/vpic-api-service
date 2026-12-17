@@ -33,8 +33,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Then, use a final image without uv
 FROM alpine:edge
 
-# Install postgresql-client for pg_restore and cleanup
-RUN apk upgrade --no-cache && apk add --no-cache postgresql19-client
+# Install postgresql-client for pg_restore and cleanup.
+# The busybox floor (CVE-2026-124747) also invalidates the cached upgrade layer.
+RUN apk upgrade --no-cache && apk add --no-cache postgresql19-client \
+    'busybox>=1.38.0-r12' 'busybox-binsh>=1.38.0-r12'
 
 # Setup a non-root user
 # Using 10001 as the ID because 999 is commonly used by ping group in Alpine
