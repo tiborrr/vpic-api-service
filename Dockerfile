@@ -34,7 +34,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM alpine:edge
 
 # Install postgresql-client for pg_restore and cleanup.
-# The busybox floor (CVE-2026-124747) also invalidates the cached upgrade layer.
+# SECURITY-WORKAROUND(alpine-busybox-cve-2026-124747): the 'busybox>=1.38.0-r12' and 'busybox-binsh>=1.38.0-r12' floor constraints below enforce the patched version and invalidate a stale cached apk upgrade layer (only those constraints; the apk upgrade and postgresql19-client install stay), for CVE-2026-124747
+# remove-when: alpine:edge ships busybox and busybox-binsh >= 1.38.0-r12
+# check: docker run --rm --pull always alpine:edge apk list -I busybox busybox-binsh
+# added: 2026-12-17 https://github.com/tiborrr/vpic-api-service/pull/11
 RUN apk upgrade --no-cache && apk add --no-cache postgresql19-client \
     'busybox>=1.38.0-r12' 'busybox-binsh>=1.38.0-r12'
 
